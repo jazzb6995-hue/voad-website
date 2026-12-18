@@ -1,3 +1,11 @@
+/* Any broken blog image falls back once to a known-good photo, so a dead Unsplash link never shows a blank card. */
+document.addEventListener('error', e => {
+  const i = e.target;
+  if (i.tagName !== 'IMG' || i.dataset.fb) return;
+  i.dataset.fb = '1';
+  i.src = 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80';
+}, true);
+
 /* ── blog.js  ─────────────────────────────────────────────────────────────
    Renders the public blog listing (/blog) and individual post (/blog-post)
    ────────────────────────────────────────────────────────────────────────── */
