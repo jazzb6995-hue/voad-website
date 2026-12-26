@@ -10,6 +10,17 @@ document.addEventListener('error', e => {
    Renders the public blog listing (/blog) and individual post (/blog-post)
    ────────────────────────────────────────────────────────────────────────── */
 
+// keep <title> within 65 and meta descriptions within 160 characters
+function fitTitle(t, suffix) {
+  const head = t.split(/[:?]/)[0];
+  return [t + suffix, t + ' | VOAD', t, head + ' | VOAD'].find(s => s.length <= 65) || head.slice(0, 65).replace(/\s+\S*$/, '').replace(/(\s+(for|your|the|a|an|and|of|to|with))+$/i, '');
+}
+function clip(d) {
+  if (d.length <= 160) return d;
+  const cut = d.slice(0, 160), stop = cut.lastIndexOf('. ');
+  return stop > 80 ? cut.slice(0, stop + 1) : cut.replace(/[\s,;:]+\S*$/, '') + '.';
+}
+
 async function fetchBlogs() {
   const res = await fetch('/api/blogs');
   if (!res.ok) throw new Error('Failed to load posts');
@@ -115,15 +126,15 @@ async function initBlogPost() {
     document.head.appendChild(schemaEl);
 
     /* Update meta tags for SEO */
-    document.title = `${post.title} | VOAD Architecture & Interiors`;
-    setMeta('post-description', post.excerpt);
+    document.title = fitTitle(post.title, ' | VOAD Architecture & Interiors');
+    setMeta('post-description', clip(post.excerpt));
     setMeta('post-canonical',   `https://www.voad.in/blog-post?id=${id}`, true);
     setMeta('og-title',    post.title);
-    setMeta('og-description', post.excerpt);
+    setMeta('og-description', clip(post.excerpt));
     setMeta('og-url',      `https://www.voad.in/blog-post?id=${id}`);
     setMeta('og-image',    post.coverImage);
     setMeta('tw-title',    post.title);
-    setMeta('tw-description', post.excerpt);
+    setMeta('tw-description', clip(post.excerpt));
     setMeta('tw-image',    post.coverImage);
 
     /* Build related posts: same category first, then fill with recent */

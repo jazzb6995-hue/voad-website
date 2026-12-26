@@ -24,6 +24,17 @@ const CATEGORY_LABELS = {
 
 let fromSeed = false;
 
+// keep <title> within 65 and meta descriptions within 160 characters
+function fitTitle(t, suffix) {
+  const head = t.split(/[:?]/)[0];
+  return [t + suffix, t + ' | VOAD', t, head + ' | VOAD'].find(s => s.length <= 65) || head.slice(0, 65).replace(/\s+\S*$/, '').replace(/(\s+(for|your|the|a|an|and|of|to|with))+$/i, '');
+}
+function clip(d) {
+  if (d.length <= 160) return d;
+  const cut = d.slice(0, 160), stop = cut.lastIndexOf('. ');
+  return stop > 80 ? cut.slice(0, stop + 1) : cut.replace(/[\s,;:]+\S*$/, '') + '.';
+}
+
 async function getProjects() {
   try {
     fromSeed = false;
@@ -124,7 +135,7 @@ function buildProjectHTML(project, prev, next) {
 
 function buildPage(project, prev, next) {
   const title     = esc(project.title);
-  const desc      = esc((project.shortDesc || `${project.title} by VOAD Architecture & Interiors, Rajkot.`).slice(0, 160));
+  const desc      = esc(clip(project.shortDesc || `${project.title} by VOAD Architecture & Interiors, Rajkot.`));
   const canonical = `https://www.voad.in/project/${esc(project.id)}`;
   const imageUrl  = esc(project.cover);
   const catLabel  = CATEGORY_LABELS[project.category] || project.category;
@@ -159,7 +170,7 @@ function buildPage(project, prev, next) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${title} | VOAD Architecture &amp; Interiors, Rajkot</title>
+  <title>${esc(fitTitle(project.title, ' | VOAD Architecture & Interiors, Rajkot'))}</title>
   <meta name="description" content="${desc}" />
   <meta name="robots" content="index, follow" />
   <meta name="author" content="Ar. Vivek Bosmiya, VOAD Architecture &amp; Interiors" />
@@ -279,7 +290,7 @@ function buildPage(project, prev, next) {
   <script defer src="/js/motion.js"></script>
   <script defer src="/js/config.js?v=5"></script>
   <script defer src="/js/data.js?v=5"></script>
-  <script defer src="/js/render.js?v=6"></script>
+  <script defer src="/js/render.js?v=8"></script>
   <script defer src="/js/main.js?v=5"></script>
 </body>
 </html>`;

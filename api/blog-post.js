@@ -22,6 +22,17 @@ async function getBlogs() {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
+// keep <title> within 65 and meta descriptions within 160 characters
+function fitTitle(t, suffix) {
+  const head = t.split(/[:?]/)[0];
+  return [t + suffix, t + ' | VOAD', t, head + ' | VOAD'].find(s => s.length <= 65) || head.slice(0, 65).replace(/\s+\S*$/, '').replace(/(\s+(for|your|the|a|an|and|of|to|with))+$/i, '');
+}
+function clip(d) {
+  if (d.length <= 160) return d;
+  const cut = d.slice(0, 160), stop = cut.lastIndexOf('. ');
+  return stop > 80 ? cut.slice(0, stop + 1) : cut.replace(/[\s,;:]+\S*$/, '') + '.';
+}
+
 function formatDate(dateStr) {
   const d = new Date(dateStr);
   return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -180,8 +191,8 @@ function buildPage(post, related) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${title} | VOAD Architecture &amp; Interiors</title>
-  <meta name="description" content="${excerpt}" />
+  <title>${esc(fitTitle(post.title, ' | VOAD Architecture & Interiors'))}</title>
+  <meta name="description" content="${esc(clip(post.excerpt))}" />
   <meta name="robots" content="index, follow" />
   <meta name="author" content="Ar. Vivek Bosmiya, VOAD Architecture &amp; Interiors" />
   <link rel="canonical" href="${canonical}" />
@@ -190,14 +201,14 @@ function buildPage(post, related) {
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="VOAD Architecture &amp; Interiors" />
   <meta property="og:title" content="${title}" />
-  <meta property="og:description" content="${excerpt}" />
+  <meta property="og:description" content="${esc(clip(post.excerpt))}" />
   <meta property="og:url" content="${canonical}" />
   <meta property="og:image" content="${imageUrl}" />
   <meta property="og:image:alt" content="${title}" />
   <meta property="og:locale" content="en_IN" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${title}" />
-  <meta name="twitter:description" content="${excerpt}" />
+  <meta name="twitter:description" content="${esc(clip(post.excerpt))}" />
   <meta name="twitter:image" content="${imageUrl}" />
   <script type="application/ld+json">${schema}</script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-PN9B6JKRVW"></script>
@@ -300,7 +311,7 @@ function buildPage(post, related) {
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script defer src="/js/motion.js"></script>
   <script defer src="/js/main.js?v=5"></script>
-  <script defer src="/js/blog.js?v=7"></script>
+  <script defer src="/js/blog.js?v=8"></script>
 </body>
 </html>`;
 }

@@ -19,6 +19,17 @@ const CATEGORY_LABELS = {
 
 /* ── DATA ──────────────────────────────────────────────────── */
 
+// keep <title> within 65 and meta descriptions within 160 characters
+function fitTitle(t, suffix) {
+  const head = t.split(/[:?]/)[0];
+  return [t + suffix, t + ' | VOAD', t, head + ' | VOAD'].find(s => s.length <= 65) || head.slice(0, 65).replace(/\s+\S*$/, '').replace(/(\s+(for|your|the|a|an|and|of|to|with))+$/i, '');
+}
+function clip(d) {
+  if (d.length <= 160) return d;
+  const cut = d.slice(0, 160), stop = cut.lastIndexOf('. ');
+  return stop > 80 ? cut.slice(0, stop + 1) : cut.replace(/[\s,;:]+\S*$/, '') + '.';
+}
+
 function normalizeProjects(arr) {
   return arr.map(p => {
     if (!Array.isArray(p.gallery)) {
@@ -230,17 +241,17 @@ async function initProject() {
     return;
   }
 
-  document.title = `${project.title} | VOAD Architecture & Interiors, Rajkot`;
+  document.title = fitTitle(project.title, ' | VOAD Architecture & Interiors, Rajkot');
 
   /* Update SEO meta tags dynamically */
   const canonicalEl = document.getElementById('page-canonical');
   if (canonicalEl) canonicalEl.href = `https://www.voad.in/project/${id}`;
   const descEl = document.getElementById('page-description');
   const desc = project.shortDesc || `${project.title} by VOAD Architecture & Interiors, Rajkot. ${project.scope || ''} project in ${project.location || 'India'}, ${project.year || ''}.`.trim();
-  if (descEl) descEl.content = desc.slice(0, 160);
+  if (descEl) descEl.content = clip(desc);
   const coverImg = project.cover || '';
   ['og-title', 'tw-title'].forEach(id => { const el = document.getElementById(id); if (el) el.content = document.title; });
-  ['og-description', 'tw-description'].forEach(id => { const el = document.getElementById(id); if (el) el.content = desc.slice(0, 160); });
+  ['og-description', 'tw-description'].forEach(id => { const el = document.getElementById(id); if (el) el.content = clip(desc); });
   const ogUrl = document.getElementById('og-url'); if (ogUrl) ogUrl.content = `https://www.voad.in/project/${id}`;
   if (coverImg) {
     ['og-image', 'tw-image'].forEach(id => { const el = document.getElementById(id); if (el) el.content = coverImg; });
