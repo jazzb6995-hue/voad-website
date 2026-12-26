@@ -13,7 +13,7 @@ document.addEventListener('error', e => {
 async function fetchBlogs() {
   const res = await fetch('/api/blogs');
   if (!res.ok) throw new Error('Failed to load posts');
-  return res.json();
+  return JSON.parse((await res.text()).replace(/\/image\/upload\/(?=v\d)/g, '/image/upload/f_auto,q_auto,w_1600,c_limit/'));
 }
 
 function formatDate(dateStr) {

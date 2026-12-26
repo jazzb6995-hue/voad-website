@@ -8,7 +8,7 @@ async function applySettings() {
   try {
     const res = await fetch('/api/settings');
     if (!res.ok) return;
-    const s = await res.json();
+    const s = JSON.parse((await res.text()).replace(/\/image\/upload\/(?=v\d)/g, '/image/upload/f_auto,q_auto,w_1600,c_limit/'));
 
     document.querySelectorAll('[data-setting]').forEach(el => {
       const key = el.dataset.setting;

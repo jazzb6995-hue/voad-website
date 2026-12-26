@@ -275,7 +275,7 @@ function buildPage(project, prev, next) {
   <script defer src="/js/motion.js"></script>
   <script defer src="/js/config.js?v=5"></script>
   <script defer src="/js/data.js?v=5"></script>
-  <script defer src="/js/render.js?v=5"></script>
+  <script defer src="/js/render.js?v=6"></script>
   <script defer src="/js/main.js?v=5"></script>
 </body>
 </html>`;
@@ -308,7 +308,7 @@ module.exports = async function handler(req, res) {
     const html = buildPage(project, prev, next);
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
-    return res.status(200).send(html);
+    return res.status(200).send(html.replace(/\/image\/upload\/(?=v\d)/g, '/image/upload/f_auto,q_auto,w_1600,c_limit/'));
 
   } catch (err) {
     console.error('project SSR error:', err);

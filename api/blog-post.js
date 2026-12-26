@@ -203,7 +203,7 @@ function buildPage(post, related) {
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
-  <link rel="preload" as="image" fetchpriority="high" href="${imageUrl}?auto=format&amp;fit=crop&amp;w=1800&amp;q=80" />
+  <link rel="preload" as="image" fetchpriority="high" href="${imageUrl}" />
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300;1,9..40,400&display=swap" onload="this.rel='stylesheet'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300;1,9..40,400&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="/css/style.css" />
@@ -296,7 +296,7 @@ function buildPage(post, related) {
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script defer src="/js/motion.js"></script>
   <script defer src="/js/main.js?v=5"></script>
-  <script defer src="/js/blog.js?v=4"></script>
+  <script defer src="/js/blog.js?v=6"></script>
 </body>
 </html>`;
 }
@@ -328,7 +328,7 @@ module.exports = async function handler(req, res) {
     const html = buildPage(post, related);
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
-    return res.status(200).send(html);
+    return res.status(200).send(html.replace(/\/image\/upload\/(?=v\d)/g, '/image/upload/f_auto,q_auto,w_1600,c_limit/'));
 
   } catch (err) {
     console.error('blog-post SSR error:', err);

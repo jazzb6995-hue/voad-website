@@ -37,7 +37,7 @@ async function fetchFromServer() {
   try {
     const res  = await fetch('/api/projects');
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
+    const data = JSON.parse((await res.text()).replace(/\/image\/upload\/(?=v\d)/g, '/image/upload/f_auto,q_auto,w_1600,c_limit/'));
     if (Array.isArray(data) && data.length) return normalizeProjects(data);
   } catch (e) {
     /* Server not available, use local data silently */
