@@ -133,7 +133,7 @@ async function initBlogPost() {
 
     const relatedHTML = related.map(r => `
       <a class="sidebar-related-post" href="/blog-post?id=${r.id}">
-        <img class="sidebar-related-img" src="${r.coverImage}?auto=format&fit=crop&w=120&h=120&q=70" alt="${r.title}" loading="lazy" />
+        <img class="sidebar-related-img" src="${r.coverImage.split('?')[0]}?auto=format&fit=crop&w=120&h=120&q=70" alt="${r.title}" loading="lazy" />
         <div>
           <p class="sidebar-related-title">${r.title}</p>
           <p class="sidebar-related-meta">${r.category} &middot; ${r.readTime}</p>

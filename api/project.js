@@ -22,12 +22,16 @@ const CATEGORY_LABELS = {
   'remodelling':         'Renovation & Remodeling'
 };
 
+let fromSeed = false;
+
 async function getProjects() {
   try {
+    fromSeed = false;
     const cached = await redis.get(KEY);
     if (cached && Array.isArray(cached) && cached.length > 0) return normalizeProjects(cached);
   } catch (_) { /* fall through to file seed */ }
   const file = path.join(process.cwd(), 'data', 'projects.json');
+  fromSeed = true;
   return normalizeProjects(JSON.parse(fs.readFileSync(file, 'utf8')));
 }
 
@@ -297,8 +301,9 @@ module.exports = async function handler(req, res) {
     const idx      = projects.findIndex(p => p.id === id);
 
     if (idx === -1) {
-      res.setHeader('Location', '/portfolio');
-      return res.status(302).end();
+      // seed-file fallback means the store was unreachable: 503, not 404, so real pages stay indexed
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      return res.status(fromSeed ? 503 : 404).send('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Project not found | VOAD</title><h1>Project not found</h1><p><a href="/portfolio">Back to portfolio</a></p>');
     }
 
     const project = projects[idx];

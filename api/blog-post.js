@@ -9,12 +9,16 @@ const redis = new Redis({
 
 const KEY = 'voad:blogs';
 
+let fromSeed = false;
+
 async function getBlogs() {
   try {
+    fromSeed = false;
     const cached = await redis.get(KEY);
     if (cached && Array.isArray(cached) && cached.length > 0) return cached;
   } catch (_) { /* fall through to file seed */ }
   const file = path.join(process.cwd(), 'data', 'blogs.json');
+  fromSeed = true;
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
@@ -79,7 +83,7 @@ const POST_STYLES = `<style>
 function buildPostHTML(post, related) {
   const relatedHTML = related.map(r => `
     <a class="sidebar-related-post" href="/blog/${esc(r.id)}">
-      <img class="sidebar-related-img" src="${esc(r.coverImage)}?auto=format&amp;fit=crop&amp;w=120&amp;h=120&amp;q=70" alt="${esc(r.title)}" loading="lazy" />
+      <img class="sidebar-related-img" src="${esc(r.coverImage.split('?')[0])}?auto=format&amp;fit=crop&amp;w=120&amp;h=120&amp;q=70" alt="${esc(r.title)}" loading="lazy" />
       <div>
         <p class="sidebar-related-title">${esc(r.title)}</p>
         <p class="sidebar-related-meta">${esc(r.category)} &middot; ${esc(r.readTime)}</p>
@@ -296,7 +300,7 @@ function buildPage(post, related) {
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script defer src="/js/motion.js"></script>
   <script defer src="/js/main.js?v=5"></script>
-  <script defer src="/js/blog.js?v=6"></script>
+  <script defer src="/js/blog.js?v=7"></script>
 </body>
 </html>`;
 }
@@ -317,8 +321,9 @@ module.exports = async function handler(req, res) {
     const post  = blogs.find(b => b.id === id && b.published);
 
     if (!post) {
-      res.setHeader('Location', '/blog');
-      return res.status(302).end();
+      // seed-file fallback means the store was unreachable: 503, not 404, so real pages stay indexed
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      return res.status(fromSeed ? 503 : 404).send('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Article not found | VOAD</title><h1>Article not found</h1><p><a href="/blog">Back to blog</a></p>');
     }
 
     const sameCategory = blogs.filter(b => b.published && b.id !== post.id && b.category === post.category);
